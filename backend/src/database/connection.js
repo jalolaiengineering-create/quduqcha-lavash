@@ -24,13 +24,18 @@ async function initDatabase() {
   const User = require('../models/User');
   const Product = require('../models/Product');
   const Order = require('../models/Order');
-  const { seedMenu } = require('./seed');
+  const Image = require('../models/Image');
+  const Story = require('../models/Story');
+  const { seedMenu, seedStories } = require('./seed');
 
   await query('SELECT 1');
   await User.createTable();
   await Product.createTables();
   await Order.createTable();
+  await Image.createTable();
+  const storiesCreated = await Story.createTable();
   await seedMenu();
+  if (storiesCreated) await seedStories();
   logger.info('PostgreSQL (NeonDB) ulandi, jadvallar tayyor');
 }
 

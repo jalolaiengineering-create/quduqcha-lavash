@@ -2,7 +2,7 @@ const config = require('../config/default');
 const User = require('../models/User');
 const Order = require('../models/Order');
 const logger = require('../utils/logger');
-const { mainMenu, openAppInline } = require('../utils/keyboards');
+const { mainMenu, openAppInline, adminPanelInline } = require('../utils/keyboards');
 const { escapeHtml, formatPrice, formatDate, normalizePhone } = require('../utils/format');
 
 const webAppUrl = () => (config.webApp.isHttps ? config.webApp.url : null);
@@ -36,6 +36,30 @@ async function start(ctx) {
       : 'Buyurtmani tezroq rasmiylashtirish uchun telefon raqamingizni yuboring 👇',
     { reply_markup: menuFor(user) }
   );
+
+  if (isAdmin(ctx)) await sendAdminPanel(ctx);
+}
+
+const isAdmin = (ctx) => config.bot.adminIds.includes(ctx.from?.id);
+
+async function sendAdminPanel(ctx) {
+  if (!webAppUrl()) {
+    await ctx.reply("⚙️ Admin panel Mini App ichida: avval .env dagi WEBAPP_URL (https) ni to'ldiring.");
+    return;
+  }
+  await ctx.reply(
+    "⚙️ <b>Admin panel</b>\nTaomlar narxini tahrirlash, yangi taom va storis qo'shish.",
+    { parse_mode: 'HTML', reply_markup: adminPanelInline(webAppUrl()) }
+  );
+}
+
+// /admin — faqat adminlar uchun
+async function admin(ctx) {
+  if (!isAdmin(ctx)) {
+    await ctx.reply("Bu buyruq faqat admin uchun.");
+    return;
+  }
+  await sendAdminPanel(ctx);
 }
 
 // Foydalanuvchi "Raqamni yuborish" tugmasini bosganda (yoki Mini App'dan requestContact)
@@ -135,4 +159,4 @@ async function setupBotProfile(bot) {
   }
 }
 
-module.exports = { start, contact, myOrders, support, myId, help, fallback, setupBotProfile };
+module.exports = { start, admin, contact, myOrders, support, myId, help, fallback, setupBotProfile };

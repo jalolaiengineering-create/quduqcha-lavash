@@ -12,7 +12,7 @@ import { useUserStore } from '@/store/userStore';
 import { ScreenHeader } from '@/components/layout/Header';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Field';
-import { ChatIcon, PhoneIcon, RefreshIcon } from '@/components/ui/Icons';
+import { ChatIcon, ChevronRightIcon, PhoneIcon, RefreshIcon } from '@/components/ui/Icons';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { OrderCard } from './OrderCard';
 
@@ -22,7 +22,7 @@ export function ProfileScreen() {
   const config = useMenuStore((s) => s.config);
   const setTab = useUiStore((s) => s.setTab);
   const showToast = useUiStore((s) => s.showToast);
-  const { profile, orders, ordersStatus, loadOrders, saveProfile } = useUserStore();
+  const { profile, isAdmin, orders, ordersStatus, loadOrders, saveProfile } = useUserStore();
   const signedIn = canAuthenticate();
 
   const [editing, setEditing] = useState(false);
@@ -72,6 +72,24 @@ export function ProfileScreen() {
           {tg.user?.username && <p className="truncate text-sm text-hint">@{tg.user.username}</p>}
         </div>
       </section>
+
+      {isAdmin && (
+        <button
+          type="button"
+          onClick={() => {
+            tg.haptic('light');
+            setTab('admin');
+          }}
+          className="liquid glow-aurora mx-4 flex w-[calc(100%-2rem)] items-center gap-3 rounded-[26px] px-4 py-3.5 text-left active:scale-[0.99]"
+        >
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/15 text-2xl">⚙️</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-bold">Admin panel</span>
+            <span className="block text-[13px] text-white/75">Narxlar, yangi taomlar va storislar</span>
+          </span>
+          <ChevronRightIcon size={20} />
+        </button>
+      )}
 
       {!signedIn ? (
         <p className="glass-panel mx-4 rounded-[22px] px-4 py-3 text-[13.5px] leading-snug">

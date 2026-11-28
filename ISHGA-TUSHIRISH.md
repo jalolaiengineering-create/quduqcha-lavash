@@ -98,9 +98,22 @@ u ham o'zi yangilanadi, aks holda Render'da **Manual Deploy → Deploy latest co
 `PAYMENT_PROVIDER_TOKEN` ga yozing. Mini App'da "Onlayn to'lov" usuli avtomatik paydo bo'ladi
 (Telegram to'lov oynasi, `UZS`). Token bo'lmasa — naqd / kuryerga to'lov.
 
-## Menyuni tahrirlash
+## Admin panel (Mini App ichida)
 
-Menyu bazada (`products`, `categories` jadvallari). Neon → SQL Editor:
+`ADMIN_ID` dagi foydalanuvchilar uchun: **Profil → ⚙️ Admin panel**, yoki botga `/admin` (yoki `/start`)
+yozilganda chiqadigan **⚙️ Admin panel** tugmasi.
+
+- **Taomlar:** narxni (o'lchamlari bilan) tahrirlash, yangi taom qo'shish (rasm, nom, kategoriya,
+  narx, tavsif, tarkib, tayyorlanishi), taomni yashirish/ko'rsatish, "⭐ Tavsiya" belgisi.
+- **Storislar:** rasm + sarlavha + matn + fon rangi bilan qo'shish, o'chirish.
+- Rasmlar telefonda kvadrat qilib kichraytiriladi va bazada saqlanadi (`images` jadvali) —
+  Render qayta ishga tushganda yo'qolmaydi.
+- O'zgarish mijozlarga darhol ko'rinadi. Har bir admin so'rovi serverda `ADMIN_ID` bo'yicha
+  qayta tekshiriladi; boshqa foydalanuvchilarga panel ko'rinmaydi va API ruxsat bermaydi.
+
+## Menyuni SQL orqali tahrirlash
+
+Menyu bazada (`products`, `categories` jadvallari). Admin panel yetmagan holatlar uchun Neon → SQL Editor:
 
 ```sql
 -- narxni o'zgartirish

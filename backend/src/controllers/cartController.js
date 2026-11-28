@@ -4,6 +4,7 @@ const { getBotUsername } = require('../core/bot');
 const User = require('../models/User');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
+const Story = require('../models/Story');
 const HttpError = require('../utils/httpError');
 const logger = require('../utils/logger');
 const { adminOrderActions } = require('../utils/keyboards');
@@ -69,6 +70,11 @@ async function cached(key, loader) {
   return value;
 }
 
+/** Admin menyu yoki storisni o'zgartirganda: keyingi so'rov bazadan yangisini oladi */
+function invalidateMenuCache() {
+  menuCache.clear();
+}
+
 const loadMenu = async () => {
   const [categories, products] = await Promise.all([Product.listCategories(), Product.listActive()]);
   return { categories, products: products.map(Product.toPublic) };
@@ -81,7 +87,7 @@ const loadBump = async () => {
 
 /** Ishga tushganda keshni to'ldirish: birinchi mijoz kutib qolmasin */
 async function warmMenuCache() {
-  await Promise.all([cached('menu', loadMenu), cached('bump', loadBump)]);
+  await Promise.all([cached('menu', loadMenu), cached('bump', loadBump), cached('stories', loadStories)]);
 }
 
 async function getConfig(req, res) {
@@ -104,10 +110,16 @@ async function getMenu(req, res) {
   res.json(await cached('menu', loadMenu));
 }
 
+const loadStories = async () => ({ stories: (await Story.listActive()).map(Story.toPublic) });
+
+async function getStories(req, res) {
+  res.json(await cached('stories', loadStories));
+}
+
 // ─────────────────────────── HTTP: profil ───────────────────────────
 
 async function getMe(req, res) {
-  res.json({ user: User.toPublic(req.user) });
+  res.json({ user: User.toPublic(req.user), isAdmin: config.bot.adminIds.includes(req.tgUser.id) });
 }
 
 async function updateMe(req, res) {
@@ -456,8 +468,10 @@ async function handleStatusCallback(ctx) {
 module.exports = {
   PAYMENT_LABELS,
   warmMenuCache,
+  invalidateMenuCache,
   getConfig,
   getMenu,
+  getStories,
   getMe,
   updateMe,
   listMyOrders,

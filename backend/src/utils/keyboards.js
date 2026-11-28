@@ -27,6 +27,13 @@ function mainMenu({ webAppUrl, askPhone }) {
 // Xabar ostidagi Mini App tugmasi
 const openAppInline = (webAppUrl, text = '🍕 Menyuni ochish') => new InlineKeyboard().webApp(text, webAppUrl);
 
+// Admin uchun: Mini App to'g'ridan-to'g'ri admin panelda ochiladi
+const adminPanelInline = (webAppUrl) => {
+  const url = new URL(webAppUrl);
+  url.searchParams.set('panel', 'admin');
+  return new InlineKeyboard().webApp('⚙️ Admin panel', url.toString());
+};
+
 // Admin uchun buyurtma holatini boshqarish tugmalari
 function adminOrderActions(order) {
   const next = NEXT_STATUSES[order.status] || [];
@@ -36,4 +43,4 @@ function adminOrderActions(order) {
   return kb;
 }
 
-module.exports = { BUTTONS, mainMenu, openAppInline, adminOrderActions };
+module.exports = { BUTTONS, mainMenu, openAppInline, adminPanelInline, adminOrderActions };

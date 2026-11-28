@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { Order } from '@/lib/types';
 
-export type Tab = 'home' | 'catalog' | 'cart' | 'profile';
+/** 'admin' — pastki menyuda yo'q, Profil yoki bot tugmasi orqali ochiladi */
+export type Tab = 'home' | 'catalog' | 'cart' | 'profile' | 'admin';
 
 type UiState = {
   tab: Tab;

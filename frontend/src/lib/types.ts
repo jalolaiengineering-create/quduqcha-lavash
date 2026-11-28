@@ -21,6 +21,53 @@ export type Product = {
   isRecommended: boolean;
 };
 
+/** Admin panel: yashirin taomlar ham keladi */
+export type AdminProduct = Product & {
+  slug: string;
+  isActive: boolean;
+  /** Savatchadagi qo'shimcha taklif (Kartoshka fri) */
+  isBump: boolean;
+};
+
+export type StorySlide = {
+  title: string;
+  text: string;
+  /** Rasm yoki video (masalan, mijoz video-sharhi) */
+  media?: { type: 'image' | 'video'; src: string };
+};
+
+export type Story = {
+  id: number;
+  title: string;
+  imageUrl: string;
+  /** Keng logotip/ikonka bo'lsa 'contain' */
+  coverFit: 'cover' | 'contain';
+  color: string;
+  slides: StorySlide[];
+  isActive: boolean;
+};
+
+/** Admin formasidan yuboriladigan taom */
+export type ProductInput = {
+  name: string;
+  category: string;
+  price: number | null;
+  variants: { id?: string; name: string; price: number; isDefault?: boolean }[];
+  description: string;
+  ingredients: string[];
+  preparation: string;
+  imageUrl: string | null;
+  isRecommended: boolean;
+  isActive: boolean;
+};
+
+export type StoryInput = {
+  title: string;
+  text: string;
+  imageUrl: string;
+  color: string;
+};
+
 export type Category = {
   slug: string;
   name: string;

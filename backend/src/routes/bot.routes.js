@@ -3,7 +3,8 @@ const config = require('../config/default');
 const logger = require('../utils/logger');
 const startController = require('../controllers/startController');
 const cartController = require('../controllers/cartController');
-const { telegramAuth } = require('../middlewares/auth.middleware');
+const adminController = require('../controllers/adminController');
+const { telegramAuth, adminOnly } = require('../middlewares/auth.middleware');
 const { BUTTONS } = require('../utils/keyboards');
 
 // ─────────────── Bot handlerlari ───────────────
@@ -40,6 +41,7 @@ function registerBotRoutes(bot) {
   privateChat.command('start', startController.start);
   privateChat.command('help', startController.help);
   privateChat.command('orders', startController.myOrders);
+  privateChat.command('admin', startController.admin);
   privateChat.hears(BUTTONS.orders, startController.myOrders);
   privateChat.hears(BUTTONS.contact, startController.support);
   privateChat.on('message:contact', startController.contact);
@@ -54,15 +56,27 @@ function createApiRouter() {
 
   router.get('/health', (req, res) => res.json({ ok: true }));
 
-  // Ochiq: menyu va do'kon sozlamalari
+  // Ochiq: menyu, storislar, rasmlar va do'kon sozlamalari
   router.get('/config', cartController.getConfig);
   router.get('/products', cartController.getMenu);
+  router.get('/stories', cartController.getStories);
+  router.get('/images/:id', adminController.getImage);
 
   // Telegram initData bilan himoyalangan
   router.get('/me', telegramAuth, cartController.getMe);
   router.put('/me', telegramAuth, cartController.updateMe);
   router.get('/orders', telegramAuth, cartController.listMyOrders);
   router.post('/order', telegramAuth, cartController.createOrder);
+
+  // Admin panel: faqat ADMIN_ID dagi foydalanuvchilar
+  const admin = [telegramAuth, adminOnly];
+  router.get('/admin/products', ...admin, adminController.listProducts);
+  router.post('/admin/products', ...admin, adminController.createProduct);
+  router.put('/admin/products/:id', ...admin, adminController.updateProduct);
+  router.post('/admin/images', ...admin, adminController.uploadImage);
+  router.get('/admin/stories', ...admin, adminController.listStories);
+  router.post('/admin/stories', ...admin, adminController.createStory);
+  router.delete('/admin/stories/:id', ...admin, adminController.deleteStory);
 
   return router;
 }

@@ -4,6 +4,8 @@ import type { Order, Profile } from '@/lib/types';
 
 type UserState = {
   profile: Profile | null;
+  /** Backend ADMIN_ID bo'yicha aniqlaydi; admin so'rovlari serverda yana tekshiriladi */
+  isAdmin: boolean;
   orders: Order[];
   ordersStatus: 'idle' | 'loading' | 'ready' | 'error';
   loadProfile: () => Promise<void>;
@@ -14,14 +16,15 @@ type UserState = {
 
 export const useUserStore = create<UserState>()((set, get) => ({
   profile: null,
+  isAdmin: false,
   orders: [],
   ordersStatus: 'idle',
 
   loadProfile: async () => {
     if (!canAuthenticate()) return;
     try {
-      const { user } = await api.getMe();
-      set({ profile: user });
+      const { user, isAdmin } = await api.getMe();
+      set({ profile: user, isAdmin: Boolean(isAdmin) });
     } catch {
       // profil ixtiyoriy: xato bo'lsa buyurtma formasi bo'sh ochiladi
     }

@@ -67,4 +67,10 @@ async function telegramAuth(req, res, next) {
   }
 }
 
-module.exports = { telegramAuth, validateInitData };
+/** telegramAuth dan keyin: faqat ADMIN_ID ro'yxatidagi foydalanuvchilar o'tadi */
+function adminOnly(req, res, next) {
+  if (req.tgUser && config.bot.adminIds.includes(req.tgUser.id)) return next();
+  next(new HttpError(403, "Bu bo'lim faqat admin uchun"));
+}
+
+module.exports = { telegramAuth, adminOnly, validateInitData };

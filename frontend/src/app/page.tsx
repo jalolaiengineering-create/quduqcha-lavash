@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTelegram } from '@/hooks/useTelegram';
 import { useMenuStore } from '@/store/menuStore';
 import { useUiStore } from '@/store/uiStore';
 import { useUserStore } from '@/store/userStore';
 import { BottomNavigation } from '@/components/layout/BottomNavigation';
+import { AdminScreen } from '@/components/features/AdminScreen';
 import { CartScreen } from '@/components/features/CartScreen';
 import { CatalogScreen } from '@/components/features/CatalogScreen';
 import { HomeScreen } from '@/components/features/HomeScreen';
@@ -25,9 +26,23 @@ export default function Page() {
   const [onboarding, setOnboarding] = useState<'checking' | 'show' | 'done'>('checking');
   const [introDone, setIntroDone] = useState(false);
   const tab = useUiStore((s) => s.tab);
+  const setTab = useUiStore((s) => s.setTab);
   const loadMenu = useMenuStore((s) => s.load);
   const loadProfile = useUserStore((s) => s.loadProfile);
   const loadOrders = useUserStore((s) => s.loadOrders);
+  const isAdmin = useUserStore((s) => s.isAdmin);
+  // Botdagi "⚙️ Admin panel" tugmasi: ?panel=admin — admin ekanligi tasdiqlangach bir marta ochiladi
+  const wantsAdmin = useRef<boolean | null>(null);
+
+  useEffect(() => {
+    if (wantsAdmin.current === null) {
+      wantsAdmin.current = new URLSearchParams(window.location.search).get('panel') === 'admin';
+    }
+    if (wantsAdmin.current && isAdmin && onboarding === 'done') {
+      wantsAdmin.current = false;
+      setTab('admin');
+    }
+  }, [isAdmin, onboarding, setTab]);
 
   // Menyu, profil va buyurtmalar
   useEffect(() => {
@@ -81,6 +96,7 @@ export default function Page() {
         {tab === 'catalog' && <CatalogScreen />}
         {tab === 'cart' && <CartScreen />}
         {tab === 'profile' && <ProfileScreen />}
+        {tab === 'admin' && <AdminScreen />}
       </main>
       <BottomNavigation />
       <ProductSheet />

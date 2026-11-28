@@ -27,7 +27,7 @@ function createServer() {
         const ok = !origin || allowed.has(origin) || (!config.isProd && LOCALHOST.test(origin));
         callback(null, ok);
       },
-      methods: ['GET', 'POST', 'PUT'],
+      methods: ['GET', 'POST', 'PUT', 'DELETE'],
       allowedHeaders: ['Content-Type', 'Authorization'],
       maxAge: 600,
     })
@@ -41,6 +41,8 @@ function createServer() {
     );
   }
 
+  // Admin panel rasm yuklaydi (telefonda kichraytirilgan, base64) — shu yo'l uchun katta limit
+  app.use('/api/admin', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '100kb' }));
   app.use('/api', createApiRouter());
 

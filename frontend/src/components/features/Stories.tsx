@@ -4,12 +4,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic, useBackButton } from '@/hooks/useTelegram';
-import { content, type Story } from '@/lib/content';
+import type { Story } from '@/lib/types';
 import { cn, menuImage } from '@/lib/utils';
+import { useMenuStore } from '@/store/menuStore';
 import { CloseIcon } from '@/components/ui/Icons';
 
 const SLIDE_MS = 5000;
 const SEEN_KEY = 'quduqcha-stories-seen';
+const seenId = (story: Story) => `s${story.id}`;
 
 function readSeen(): string[] {
   try {
@@ -19,8 +21,9 @@ function readSeen(): string[] {
   }
 }
 
-/** Instagram uslubidagi storislar: aksiya, yetkazish, sharhlar */
+/** Instagram uslubidagi storislar (admin panel orqali qo'shiladi) */
 export function Stories() {
+  const stories = useMenuStore((s) => s.stories);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
 
@@ -39,11 +42,13 @@ export function Stories() {
     });
   };
 
+  if (!stories.length) return null;
+
   return (
     <>
       <div className="no-scrollbar flex gap-3.5 overflow-x-auto px-4 py-4" aria-label="Storislar">
-        {content.stories.map((story, i) => {
-          const isSeen = seen.includes(story.id);
+        {stories.map((story, i) => {
+          const isSeen = seen.includes(seenId(story));
           return (
             <button
               key={story.id}
@@ -51,7 +56,7 @@ export function Stories() {
               onClick={() => {
                 haptic('light');
                 setOpenIndex(i);
-                markSeen(story.id);
+                markSeen(seenId(story));
               }}
               className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
             >
@@ -64,7 +69,7 @@ export function Stories() {
               >
                 <span className="glass-panel block rounded-full p-[2.5px]">
                   <img
-                    src={menuImage(story.cover, 'sm')}
+                    src={menuImage(story.imageUrl, 'sm')}
                     alt=""
                     className={cn('h-[60px] w-[60px] rounded-full bg-tint', story.coverFit === 'contain' ? 'object-contain p-2.5' : 'object-cover')}
                   />
@@ -77,8 +82,8 @@ export function Stories() {
       </div>
       {openIndex !== null && (
         <StoryViewer
-          stories={content.stories}
-          startIndex={openIndex}
+          stories={stories}
+          startIndex={Math.min(openIndex, stories.length - 1)}
           onSeen={markSeen}
           onClose={() => setOpenIndex(null)}
         />
@@ -101,14 +106,14 @@ function StoryViewer({
   const [storyIndex, setStoryIndex] = useState(startIndex);
   const [slideIndex, setSlideIndex] = useState(0);
   const story = stories[storyIndex];
-  const slide = story.slides[slideIndex];
+  const slide = story.slides[slideIndex] ?? { title: story.title, text: '' };
 
   useBackButton(onClose);
 
   const next = useCallback(() => {
     if (slideIndex < story.slides.length - 1) setSlideIndex((s) => s + 1);
     else if (storyIndex < stories.length - 1) {
-      onSeen(stories[storyIndex + 1].id);
+      onSeen(seenId(stories[storyIndex + 1]));
       setStoryIndex((s) => s + 1);
       setSlideIndex(0);
     } else onClose();
@@ -161,7 +166,7 @@ function StoryViewer({
 
       <div className="flex items-center justify-between px-4 pt-3">
         <div className="flex items-center gap-2.5">
-          <img src={menuImage(story.cover, 'sm')} alt="" className="h-9 w-9 rounded-full bg-white/20 object-cover" />
+          <img src={menuImage(story.imageUrl, 'sm')} alt="" className="h-9 w-9 rounded-full bg-white/20 object-cover" />
           <span className="text-sm font-semibold">{story.title}</span>
         </div>
         <button type="button" onClick={onClose} aria-label="Yopish" className="liquid glow-aurora grid h-10 w-10 place-items-center rounded-full">
@@ -174,7 +179,7 @@ function StoryViewer({
           <video src={slide.media.src} autoPlay muted playsInline className="mb-6 max-h-[45vh] rounded-3xl" />
         ) : (
           <img
-            src={slide.media?.src ?? menuImage(story.cover, 'full')}
+            src={slide.media?.src ?? menuImage(story.imageUrl, 'full')}
             alt=""
             className={cn(
               'mb-8 h-52 w-52 rounded-[36px] bg-white/10 shadow-2xl',

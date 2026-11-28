@@ -53,6 +53,89 @@ async function listActive() {
   return rows;
 }
 
+// ─────────────── Admin panel ───────────────
+
+async function listAll() {
+  const { rows } = await query('SELECT * FROM products ORDER BY sort_order, id');
+  return rows;
+}
+
+async function findById(id) {
+  const { rows } = await query('SELECT * FROM products WHERE id = $1', [id]);
+  return rows[0] || null;
+}
+
+async function categoryExists(slug) {
+  const { rows } = await query('SELECT 1 FROM categories WHERE slug = $1', [slug]);
+  return rows.length > 0;
+}
+
+// "Tovuqli lavash" -> "tovuqli-lavash"; band bo'lsa "-2", "-3" ...
+async function uniqueSlug(base) {
+  const root = base || 'taom';
+  const { rows } = await query('SELECT slug FROM products WHERE slug = $1 OR slug LIKE $2', [root, `${root}-%`]);
+  const taken = new Set(rows.map((r) => r.slug));
+  if (!taken.has(root)) return root;
+  let n = 2;
+  while (taken.has(`${root}-${n}`)) n += 1;
+  return `${root}-${n}`;
+}
+
+// Yangi taom kategoriyasining oxiriga qo'shiladi
+async function create(p) {
+  const { rows } = await query(
+    `INSERT INTO products
+       (slug, category, name, description, image_url, price, variants, ingredients, preparation,
+        is_recommended, is_active, sort_order)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+             (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products WHERE category = $2))
+     RETURNING *`,
+    [
+      p.slug,
+      p.category,
+      p.name,
+      p.description,
+      p.imageUrl,
+      p.price,
+      JSON.stringify(p.variants),
+      JSON.stringify(p.ingredients),
+      p.preparation,
+      p.isRecommended,
+      p.isActive,
+    ]
+  );
+  return rows[0];
+}
+
+const UPDATABLE = {
+  category: 'category',
+  name: 'name',
+  description: 'description',
+  imageUrl: 'image_url',
+  price: 'price',
+  variants: 'variants',
+  ingredients: 'ingredients',
+  preparation: 'preparation',
+  isRecommended: 'is_recommended',
+  isActive: 'is_active',
+};
+
+// Faqat berilgan maydonlar yangilanadi
+async function update(id, patch) {
+  const sets = [];
+  const values = [];
+  for (const [key, column] of Object.entries(UPDATABLE)) {
+    if (patch[key] === undefined) continue;
+    const value = key === 'variants' || key === 'ingredients' ? JSON.stringify(patch[key]) : patch[key];
+    values.push(value);
+    sets.push(`${column} = $${values.length}`);
+  }
+  if (!sets.length) return findById(id);
+  values.push(id);
+  const { rows } = await query(`UPDATE products SET ${sets.join(', ')} WHERE id = $${values.length} RETURNING *`, values);
+  return rows[0] || null;
+}
+
 async function findActiveByIds(ids) {
   if (!ids.length) return [];
   const { rows } = await query('SELECT * FROM products WHERE is_active AND id = ANY($1::int[])', [ids]);
@@ -102,11 +185,26 @@ const toPublic = (p) => ({
   isRecommended: p.is_recommended,
 });
 
+// Admin panel uchun: yashirin taomlar va xizmat maydonlari ham
+const toAdmin = (p) => ({
+  ...toPublic(p),
+  slug: p.slug,
+  isActive: p.is_active,
+  isBump: p.is_bump,
+});
+
 module.exports = {
   createTables,
   count,
   listCategories,
   listActive,
+  listAll,
+  findById,
+  categoryExists,
+  uniqueSlug,
+  create,
+  update,
+  toAdmin,
   findActiveByIds,
   findBump,
   defaultVariant,

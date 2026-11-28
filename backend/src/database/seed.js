@@ -191,4 +191,49 @@ async function seedMenu() {
   logger.info(`Menyu bazaga yozildi (${ITEMS.length} ta taom)`);
 }
 
-module.exports = { seedMenu, CATEGORIES, ITEMS };
+// Boshlang'ich storislar (faqat stories jadvali birinchi marta yaratilganda yoziladi).
+// Keyin admin Mini App'dagi panel orqali qo'shadi / o'chiradi.
+const STORIES = [
+  {
+    title: 'Yangi yil',
+    imageUrl: '/images/brand/badge-sm.webp',
+    color: '#C62828',
+    slides: [
+      {
+        title: 'Yangi yil muborak! 2027',
+        text: 'Bayram dasturxoningiz uchun pitsa, kuskalar va salatlar — Quduqcha Lavash’dan.',
+      },
+    ],
+  },
+  {
+    title: 'Dostavka',
+    imageUrl: '/images/brand/truck.png',
+    coverFit: 'contain',
+    color: '#138D73',
+    slides: [
+      { title: "Shahar bo'ylab — bepul", text: 'Buyurtmangizni shahar bo‘ylab bepul yetkazib beramiz.' },
+      { title: 'Savol bormi?', text: 'Qo‘ng‘iroq qiling: +998 (91) 944-01-11' },
+    ],
+  },
+  {
+    title: 'Qanday?',
+    imageUrl: '/images/menu/lavash.webp',
+    color: '#0D6E5A',
+    slides: [
+      { title: '1. Tanlang', text: "Menyudan taom va o'lchamni tanlang" },
+      { title: '2. Manzil', text: 'Telefon va manzilni kiriting' },
+      { title: '3. Kuting', text: 'Buyurtma holati haqida botda xabar beramiz' },
+    ],
+  },
+];
+
+async function seedStories() {
+  const Story = require('../models/Story');
+  // Ro'yxatdagi birinchisi eng oldinda ko'rinishi uchun teskari tartibda yoziladi
+  for (const story of [...STORIES].reverse()) {
+    await Story.create(story);
+  }
+  logger.info(`Storislar bazaga yozildi (${STORIES.length} ta)`);
+}
+
+module.exports = { seedMenu, seedStories, CATEGORIES, ITEMS };

@@ -1,5 +1,16 @@
 import { getWebApp } from './telegram';
-import type { Category, CreateOrderPayload, Order, Product, Profile, ShopConfig } from './types';
+import type {
+  AdminProduct,
+  Category,
+  CreateOrderPayload,
+  Order,
+  Product,
+  ProductInput,
+  Profile,
+  ShopConfig,
+  Story,
+  StoryInput,
+} from './types';
 
 // Bo'sh bo'lsa — shu domen (/api/... next.config.mjs orqali backendga proksilanadi)
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
@@ -25,7 +36,7 @@ function authHeader(): string | null {
 /** Buyurtma berish / profil uchun foydalanuvchi aniqlanganmi */
 export const canAuthenticate = () => authHeader() !== null;
 
-type RequestOptions = { method?: 'GET' | 'POST' | 'PUT'; body?: unknown; auth?: boolean };
+type RequestOptions = { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; auth?: boolean };
 
 async function request<T>(path: string, { method = 'GET', body, auth }: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
@@ -57,10 +68,26 @@ async function request<T>(path: string, { method = 'GET', body, auth }: RequestO
 export const api = {
   getConfig: () => request<ShopConfig>('/api/config'),
   getMenu: () => request<{ categories: Category[]; products: Product[] }>('/api/products'),
-  getMe: () => request<{ user: Profile }>('/api/me', { auth: true }),
+  getStories: () => request<{ stories: Story[] }>('/api/stories'),
+  getMe: () => request<{ user: Profile; isAdmin: boolean }>('/api/me', { auth: true }),
   updateMe: (patch: { phone?: string; address?: string }) =>
     request<{ user: Profile }>('/api/me', { method: 'PUT', body: patch, auth: true }),
   getOrders: () => request<{ orders: Order[] }>('/api/orders', { auth: true }),
   createOrder: (payload: CreateOrderPayload) =>
     request<{ order: Order; invoiceLink?: string }>('/api/order', { method: 'POST', body: payload, auth: true }),
+
+  // Admin panel (backend ADMIN_ID ni tekshiradi)
+  admin: {
+    getProducts: () => request<{ categories: Category[]; products: AdminProduct[] }>('/api/admin/products', { auth: true }),
+    createProduct: (input: ProductInput) =>
+      request<{ product: AdminProduct }>('/api/admin/products', { method: 'POST', body: input, auth: true }),
+    updateProduct: (id: number, input: Partial<ProductInput>) =>
+      request<{ product: AdminProduct }>(`/api/admin/products/${id}`, { method: 'PUT', body: input, auth: true }),
+    uploadImage: (image: { full: string; sm: string }) =>
+      request<{ id: number; url: string }>('/api/admin/images', { method: 'POST', body: image, auth: true }),
+    getStories: () => request<{ stories: Story[] }>('/api/admin/stories', { auth: true }),
+    createStory: (input: StoryInput) =>
+      request<{ story: Story }>('/api/admin/stories', { method: 'POST', body: input, auth: true }),
+    deleteStory: (id: number) => request<{ ok: true }>(`/api/admin/stories/${id}`, { method: 'DELETE', auth: true }),
+  },
 };

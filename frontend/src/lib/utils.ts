@@ -24,6 +24,8 @@ const IMAGE_VERSION = '6';
  */
 export function menuImage(url: string | null | undefined, size: 'sm' | 'full' = 'full'): string {
   if (!url) return '';
+  // Admin yuklagan rasm (bazada): kichik nusxasi ?size=sm
+  if (url.startsWith('/api/images/')) return size === 'sm' ? `${url}?size=sm` : url;
   if (!url.startsWith('/images/menu/')) return url;
   const path = size === 'sm' ? url.replace('/images/menu/', '/images/menu/sm/') : url;
   return `${path}?v=${IMAGE_VERSION}`;
