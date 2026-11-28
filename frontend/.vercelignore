@@ -1,0 +1,9 @@
+# Vercel CLI bilan deploy qilganda yuklanmaydigan fayllar
+node_modules
+.next
+.vercel
+# Muhit fayllari: Vercel'da Settings > Environment Variables ishlatiladi
+.env*
+!.env.example
+*.log
+*.tsbuildinfo

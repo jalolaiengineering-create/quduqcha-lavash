@@ -199,3 +199,6 @@ id_rsa.pub
 tmp/
 temp/
 logs/
+
+# Vercel CLI papkasi (loyiha ID si)
+.vercel
