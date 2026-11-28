@@ -1,11 +1,12 @@
 const path = require('path');
+const crypto = require('crypto');
 
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
 
 function required(name) {
   const value = (process.env[name] || '').trim();
   if (!value) {
-    throw new Error(`.env faylida ${name} ko'rsatilmagan`);
+    throw new Error(`${name} ko'rsatilmagan (.env faylida yoki hostingdagi Environment sozlamalarida)`);
   }
   return value;
 }
@@ -51,6 +52,18 @@ const paymentMethods = [
 
 const corsOrigins = [...new Set([originOf(webAppUrl), ...list(process.env.CORS_ORIGINS).map(originOf)].filter(Boolean))];
 
+const botToken = required('BOT_TOKEN');
+
+// Webhook manzili. Render o'zi RENDER_EXTERNAL_URL (https://<nom>.onrender.com) beradi —
+// shunda bot avtomatik webhook rejimida ishlaydi va bepul server uxlab qolsa ham
+// Telegram xabari uni uyg'otadi. Ikkalasi ham bo'lmasa — long polling (lokal ishga tushirish).
+const webhookUrl = str('WEBHOOK_URL', process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+
+// Telegram'dan kelgan webhook so'rovini tekshirish kaliti. Berilmasa bot tokenidan hosil qilinadi.
+const webhookSecret =
+  str('WEBHOOK_SECRET') ||
+  (webhookUrl ? crypto.createHash('sha256').update(`webhook:${botToken}`).digest('hex') : '');
+
 module.exports = {
   env,
   isProd,
@@ -58,10 +71,10 @@ module.exports = {
   databaseUrl: required('DATABASE_URL'),
 
   bot: {
-    token: required('BOT_TOKEN'),
+    token: botToken,
     adminIds,
-    webhookUrl: str('WEBHOOK_URL').replace(/\/+$/, ''),
-    webhookSecret: str('WEBHOOK_SECRET'),
+    webhookUrl,
+    webhookSecret,
   },
 
   webApp: {
