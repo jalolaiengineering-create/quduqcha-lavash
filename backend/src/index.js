@@ -63,6 +63,21 @@ function createServer() {
 async function startBot() {
   await bot.init();
   logger.info(`Bot: @${bot.botInfo.username}`);
+
+  // Himoya: bot allaqachon boshqa serverda (masalan Render) webhook bilan ishlayotgan bo'lsa,
+  // lokal long polling uni o'chirib, botni o'sha serverdan tortib olardi. Shuning uchun botga
+  // tegmaymiz — faqat HTTP API ishlaydi. Majburan polling: .env da FORCE_POLLING=true
+  if (!config.bot.webhookUrl && process.env.FORCE_POLLING !== 'true') {
+    const { url } = await bot.api.getWebhookInfo();
+    if (url) {
+      logger.warn(
+        `Bot ${new URL(url).host} serverida webhook bilan ishlayapti — lokal polling yoqilmadi (faqat API ishlaydi). ` +
+          "Botni shu kompyuterga olish kerak bo'lsa: FORCE_POLLING=true"
+      );
+      return;
+    }
+  }
+
   await setupBotProfile(bot);
 
   if (!config.bot.adminIds.length) {

@@ -42,52 +42,54 @@ Brauzerda menyu va savatcha ishlaydi; buyurtma berish faqat Telegram ichida (imz
 Lokal sinov uchun: `backend/.env` da `ALLOW_DEV_AUTH=true` va `frontend/.env.local` da
 `NEXT_PUBLIC_DEV_AUTH=true` (productionda ikkalasi ham `false`).
 
-### Serverga joylamasdan Telegram'da sinash (vaqtinchalik)
+### Lokal backend va ishlayotgan bot
 
-Kompyuter yoqiq turganda ishlaydi. Uchta terminalda:
+Bot Render'da webhook bilan ishlaydi. Lokal backend buni ko'rsa, **botga tegmaydi** — faqat API
+ishlaydi (logda: "lokal polling yoqilmadi"). Shunday qilinmasa, lokal polling webhook'ni o'chirib,
+botni Render'dan tortib olardi.
 
-```powershell
-cd backend; npm start
-```
-
-```powershell
-cd frontend; npm run build; npm start
-```
-
-```powershell
-cloudflared tunnel --url http://localhost:3000
-```
-
-Cloudflared bergan `https://....trycloudflare.com` manzilini `backend/.env` dagi `WEBAPP_URL` ga
-yozing va backendni qayta ishga tushiring. Tunnel manzili har safar o'zgaradi.
+Botni vaqtincha kompyuterga olish kerak bo'lsa: `backend/.env` ga `FORCE_POLLING=true`. Ishingiz
+tugagach uni o'chiring va Render'da **Manual Deploy → Deploy latest commit** bosing — bot webhook'ni
+qayta o'rnatadi.
 
 ## Birinchi sozlash
 
-1. **ADMIN_ID**: botga `/id` yozing → chiqqan raqamni `backend/.env` dagi `ADMIN_ID` ga yozing
-   (admin guruh bo'lsa, botni guruhga qo'shib, guruhda `/id` yozing; ID manfiy bo'ladi).
-   Bir nechta admin: `ADMIN_ID=111,222`. Keyin backendni qayta ishga tushiring.
+1. **ADMIN_ID**: botga `id` yozing → chiqqan raqamni Render → Environment
+   dagi `ADMIN_ID` ga yozing (admin guruh bo'lsa, botni guruhga qo'shib, guruhda `/id` yozing;
+   ID manfiy bo'ladi). Bir nechta admin: `ADMIN_ID=111,222`.
 2. **Xizmat haqi**: menyudagi 10% faqat kafeda ovqatlanganlar uchun, shuning uchun yetkazib
    berishda `SERVICE_FEE_PERCENT=0` (ilovada xizmat haqi ko'rinmaydi). Kerak bo'lsa foizni yozing —
    Mini App'da belgi va savatchadagi qator avtomatik paydo bo'ladi.
 3. **Aloqa**: `SUPPORT_PHONE` (hozir +998919440111), xohlasangiz `SUPPORT_USERNAME`.
 
-## Serverga joylash (deploy)
+## Hozirgi joylashuv (production)
 
-### Backend (Railway / Render / VPS)
-- Root papka: `backend`, start buyrug'i: `npm start`.
-- Muhit o'zgaruvchilari: `backend/.env` dagilar (`NODE_ENV=production`).
-- Bot doimiy ishlashi kerak (long polling). Serverless hosting bo'lsa `WEBHOOK_URL` ni
-  backend manziliga qo'ying (masalan `https://api.quduqcha.uz`) — bot webhook rejimiga o'tadi.
+| Qism | Hosting | Manzil |
+| --- | --- | --- |
+| Backend + bot | Render (Web Service, Free, Ohio) | https://quduqcha-lavash.onrender.com |
+| Mini App | Vercel (`quduqcha-lavash` loyihasi) | https://quduqcha-lavash.vercel.app |
+| Baza | Neon (us-east-2) | — |
 
-### Frontend (Vercel)
-- Import → Root Directory: `frontend`.
-- Environment: `BACKEND_URL=https://<backend-manzil>` (Mini App `/api/*` so'rovlarini shu manzilga
-  proksilaydi, shuning uchun CORS sozlash shart emas).
-- Deploy'dan keyin olingan manzilni (masalan `https://quduqcha.vercel.app`) backend `.env` dagi
-  `WEBAPP_URL` ga yozing va backendni qayta ishga tushiring. Shunda:
-  - `/start` xabarida Mini App tugmasi chiqadi,
-  - bot chatidagi "Menyu" tugmasi avtomatik shu manzilga ulanadi,
-  - CORS shu domenga ruxsat beradi.
+**Yangilash:** `main` branch'ga push → Vercel o'zi qayta yig'adi. Render GitHub'ga ulangan bo'lsa
+u ham o'zi yangilanadi, aks holda Render'da **Manual Deploy → Deploy latest commit**.
+
+### Backend — Render
+- Root Directory: `backend`, Build: `npm ci`, Start: `npm start`, Health Check: `/api/health`.
+- Environment: `backend/.env.render` faylidagilar (Render → Environment → **Add from .env**).
+  `PORT` va `WEBHOOK_URL` qo'shilmaydi: Render `PORT` va `RENDER_EXTERNAL_URL` ni o'zi beradi,
+  bot shu manzil bilan **webhook** rejimiga avtomatik o'tadi.
+- Free tarifda server 15 daqiqa so'rovsiz qolsa uxlaydi; Telegram xabari uni uyg'otadi
+  (birinchi javob 30–50 soniya kechikishi mumkin). Doim tez bo'lishi uchun — Starter tarif.
+- Sozlama o'zgarsa (masalan `ADMIN_ID`): Render → Environment → tahrirlash →
+  **Save, rebuild, and deploy**.
+
+### Frontend — Vercel
+- Root Directory: `frontend`. Environment: `BACKEND_URL=https://quduqcha-lavash.onrender.com`
+  (Mini App `/api/*` so'rovlarini shu manzilga proksilaydi, CORS sozlash shart emas).
+- Ochiq manzil — faqat `quduqcha-lavash.vercel.app`. `...-jalolaiengineering-1543.vercel.app`
+  kabi avtomatik manzillar Vercel himoyasi bilan yopiq.
+- Mini App manzili o'zgarsa, Render'dagi `WEBAPP_URL` ni ham almashtiring: `/start` tugmasi,
+  chatdagi "Menyu" tugmasi va CORS shundan olinadi.
 - Ixtiyoriy: @BotFather → `/newapp` orqali `t.me/quduqcha_lavash_bot/menu` kabi to'g'ridan-to'g'ri havola.
 
 ## Onlayn to'lov (ixtiyoriy)
@@ -112,7 +114,8 @@ UPDATE products SET is_active = false WHERE slug = 'baliq';
 UPDATE products SET description = 'Mol go''shti, pishloq, pomidor', ingredients = '["Mol go''shti","Pishloq"]' WHERE slug = 'big-lavash';
 ```
 
-Rasmlar: `frontend/public/images/menu/<slug>.webp` (yangi rasmni shu nom bilan almashtiring).
+Rasmlar: `frontend/public/images/menu/<slug>.webp` (yangi rasmni shu nom bilan almashtiring,
+keyin git'ga push qiling — Vercel o'zi yangilaydi).
 
 ### Taom tarkibi va tayyorlanishi
 
@@ -140,4 +143,5 @@ mijoz video-sharhi, ish vaqti. Yangi yil bezaklari: `festive: false` qilib o'chi
 
 - `.env` fayllarini hech kimga yubormang va git'ga qo'shmang (`.gitignore` da).
 - Bot tokeni va baza paroli chatda ochiq yuborilgan — ishga tushirishdan oldin yangilash tavsiya
-  etiladi: @BotFather → `/revoke`, Neon → Roles → Reset password. Yangi qiymatlarni `.env` ga yozing.
+  etiladi: @BotFather → `/revoke`, Neon → Roles → Reset password. Yangi qiymatlarni
+  `backend/.env` ga va Render → Environment ga yozing.
