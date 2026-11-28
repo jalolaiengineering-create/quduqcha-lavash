@@ -1,0 +1,27 @@
+# Quduqcha Lavash — loyiha ildizi.
+# backend/ va frontend/ ichida o'zining batafsil .gitignore fayli bor;
+# bu fayl butun loyihani bitta repoga qo'yganda ham maxfiy narsalar chiqib ketmasligi uchun.
+
+# Maxfiy kalitlar (bot tokeni, baza paroli) — hech qachon git'ga qo'shilmaydi
+.env
+.env.*
+!.env.example
+
+# Bog'liqliklar va build natijalari
+node_modules/
+.next/
+out/
+
+# Loglar
+logs/
+*.log
+
+# Loyihaning zip nusxasi
+*.zip
+
+# Claude Code'ning shu kompyuterdagi shaxsiy sozlamalari
+.claude/settings.local.json
+
+# Operatsion tizim fayllari
+.DS_Store
+Thumbs.db

@@ -24,3 +24,5 @@ cd frontend && npm install && npm run dev
 ```
 
 Maxfiy sozlamalar (`.env`) repoga qo'shilmaydi: `.env.example` dan nusxa olib, o'zingiz to'ldirasiz.
+
+Batafsil qo'llanma (deploy, sozlamalar, menyuni tahrirlash): [ISHGA-TUSHIRISH.md](ISHGA-TUSHIRISH.md)

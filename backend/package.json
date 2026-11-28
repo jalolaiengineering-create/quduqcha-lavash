@@ -1,0 +1,22 @@
+{
+  "name": "pizza-bot-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pitsa yetkazib berish: Telegram bot + Mini App uchun HTTP API",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "menu:details": "node scripts/sync-menu-details.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "grammy": "^1.48.0",
+    "pg": "^8.23.1"
+  }
+}

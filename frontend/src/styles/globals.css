@@ -1,0 +1,557 @@
+@import "tailwindcss";
+
+/* dark: varianti Telegram mavzusi (data-theme) bo'yicha ishlaydi */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Quduqcha Lavash brend ranglari (bosma menyudan):
+ * yashil #138D73, qizil #C62828, oltin #E3A512.
+ * Sahifa ranglari Telegram mavzusidan (--tg-theme-*) olinadi; Telegram tashqarisida
+ * --fb-* (fallback) qiymatlar ishlaydi.
+ */
+:root {
+  --brand: #138d73;
+  --brand-strong: #0d6e5a;
+  --brand-light: #22a888;
+  --brand-ink: #ffffff;
+  --festive: #c62828;
+  --gold: #e3a512;
+
+  --fb-bg: #f3f5f4;
+  --fb-surface: #ffffff;
+  --fb-text: #101713;
+  --fb-hint: #7a8580;
+  --fb-separator: rgba(16, 23, 19, 0.08);
+
+  --bg: var(--tg-theme-secondary-bg-color, var(--fb-bg));
+  --surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, var(--fb-surface)));
+  --text: var(--tg-theme-text-color, var(--fb-text));
+  --hint: var(--tg-theme-hint-color, var(--fb-hint));
+  --separator: var(--tg-theme-section-separator-color, var(--fb-separator));
+  --danger: var(--tg-theme-destructive-text-color, #e5484d);
+
+  --brand-soft: color-mix(in srgb, var(--brand) 11%, transparent);
+  --tint: color-mix(in srgb, var(--brand) 6%, var(--surface));
+  --price-gradient: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 55%, var(--brand-strong) 100%);
+
+  --safe-top: max(env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+  /* suzuvchi shisha pastki menyu (64px) + pastdagi oraliq */
+  --nav-h: 76px;
+
+  /* Liquid glass fonidagi yumshoq rangli dog'lar (shisha orqasidan ko'rinadi) */
+  --ambient:
+    radial-gradient(55% 32% at 0% 6%, rgba(19, 141, 115, 0.22), transparent 70%),
+    radial-gradient(50% 30% at 100% 24%, rgba(139, 92, 246, 0.16), transparent 70%),
+    radial-gradient(55% 32% at 100% 78%, rgba(56, 189, 248, 0.17), transparent 70%),
+    radial-gradient(50% 30% at 0% 94%, rgba(249, 115, 22, 0.13), transparent 70%);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --fb-bg: #0c100e;
+  --fb-surface: #171d1a;
+  --fb-text: #eef3f1;
+  --fb-hint: #8d9893;
+  --fb-separator: rgba(255, 255, 255, 0.08);
+  --brand: #2fbf9a;
+  --brand-light: #3fd3ad;
+  --tint: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  --ambient:
+    radial-gradient(55% 32% at 0% 6%, rgba(19, 141, 115, 0.32), transparent 70%),
+    radial-gradient(50% 30% at 100% 24%, rgba(139, 92, 246, 0.24), transparent 70%),
+    radial-gradient(55% 32% at 100% 78%, rgba(56, 189, 248, 0.2), transparent 70%),
+    radial-gradient(50% 30% at 0% 94%, rgba(249, 115, 22, 0.16), transparent 70%);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fb-bg: #0f1412;
+    --fb-surface: #19201d;
+    --fb-text: #eef3f1;
+    --fb-hint: #8d9893;
+    --fb-separator: rgba(255, 255, 255, 0.08);
+    --tint: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  }
+}
+
+@theme inline {
+  --color-page: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--text);
+  --color-hint: var(--hint);
+  --color-line: var(--separator);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-light: var(--brand-light);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--brand-ink);
+  --color-festive: var(--festive);
+  --color-gold: var(--gold);
+  --color-danger: var(--danger);
+  --color-tint: var(--tint);
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--bg);
+}
+
+/* body shaffof: html foni ustida rangli dog'lar (body::before) ko'rinadi */
+body {
+  color: var(--text);
+}
+
+body {
+  min-height: var(--tg-viewport-height, 100dvh);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Rangli fon dog'lari — shisha panellar orqasida "nur" beradi */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ambient);
+  /* alohida qatlam: scroll paytida qayta chizilmaydi */
+  transform: translateZ(0);
+}
+
+/* Ekrandan tashqaridagi kartalar chizilmaydi (90 ta taomli menyuda scroll yengil bo'ladi) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 290px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ═══════════════════════════ LIQUID GLASS ═══════════════════════════
+ * .liquid        — qora shishasimon kapsula (asosiy tugmalar, narx, miqdor)
+ *                  + kamalak qirra (::after), yuqoridagi yaltiroq aks (::before),
+ *                  ichkaridan va ostidan tushuvchi rangli nur (--lg-a / --lg-b)
+ * .glow-*        — nur ranglari (rasmdagidek: brend yashil, ko'k-binafsha, ...)
+ * .liquid-light  — oq/xira shisha (ikkilamchi tugmalar, teglar)
+ * .glass-panel   — shaffof kartochka/panel; .glass-blur — orqadagini xiralashtiradi
+ * .glass-field   — ichiga botgan shisha maydon (input, tanlov)
+ * Komponentlar @layer components ichida: Tailwind utilitalari ularni ustidan yozadi.
+ * .price-badge eski nom — .liquid bilan bir xil.
+ */
+@layer components {
+  .liquid,
+  .price-badge {
+    --lg-a: #19c39b;
+    --lg-b: #38bdf8;
+    --lg-shine: 0.3;
+    position: relative;
+    isolation: isolate;
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+    background:
+      radial-gradient(90% 75% at 18% 118%, color-mix(in srgb, var(--lg-a) 62%, transparent), transparent 70%),
+      radial-gradient(90% 75% at 86% 122%, color-mix(in srgb, var(--lg-b) 58%, transparent), transparent 70%),
+      linear-gradient(180deg, #343a38 0%, #171b19 55%, #0f1211 100%);
+    /* soyalar soni kamaytirilgan — telefonda tezroq chiziladi */
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+      -6px 9px 16px -10px var(--lg-a),
+      6px 10px 16px -10px var(--lg-b);
+  }
+
+  /* yuqoridagi yaltiroq aks */
+  .liquid::before,
+  .price-badge::before {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 5%;
+    right: 5%;
+    height: 48%;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, var(--lg-shine)), rgba(255, 255, 255, 0));
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* kamalak qirra */
+  .liquid::after,
+  .price-badge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      var(--lg-a) 22%,
+      rgba(255, 255, 255, 0.18) 48%,
+      var(--lg-b) 76%,
+      rgba(255, 255, 255, 0.7) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.9;
+  }
+
+  /* nur ranglari */
+  .glow-brand { --lg-a: #19c39b; --lg-b: #38bdf8; }
+  .glow-lime { --lg-a: #22c55e; --lg-b: #eab308; }
+  .glow-violet { --lg-a: #3b82f6; --lg-b: #a855f7; }
+  .glow-aurora { --lg-a: #22d3ee; --lg-b: #8b5cf6; }
+  .glow-sunset { --lg-a: #ec4899; --lg-b: #f97316; }
+
+  /* Switch yoqilgan: ko'k → binafsha shisha */
+  .liquid.switch-on {
+    background:
+      radial-gradient(90% 80% at 50% 120%, rgba(168, 85, 247, 0.6), transparent 70%),
+      linear-gradient(90deg, #1d4ed8 0%, #4f46e5 50%, #7c3aed 100%);
+  }
+
+  /* Oq xira shisha */
+  .liquid-light {
+    position: relative;
+    isolation: isolate;
+    color: var(--brand-strong);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.6));
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 0 0 1px rgba(16, 23, 19, 0.07),
+      -5px 8px 14px -11px rgba(56, 189, 248, 0.7),
+      5px 9px 14px -11px rgba(236, 72, 153, 0.55);
+  }
+  .liquid-light::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(120deg, #fff 0%, rgba(125, 211, 252, 0.8) 30%, rgba(255, 255, 255, 0.5) 55%, rgba(244, 114, 182, 0.65) 80%, #fff 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Shaffof panel / kartochka */
+  .glass-panel {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface) 88%, transparent),
+      color-mix(in srgb, var(--surface) 66%, transparent)
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 0 0 1px rgba(16, 23, 19, 0.06),
+      0 12px 24px -18px rgba(16, 23, 19, 0.4);
+  }
+
+  /* Faqat qo'zg'almas oynalar uchun (scroll paytida ishlatilmaydi — telefonda og'ir) */
+  .glass-blur {
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+
+  /* Suzuvchi menyu va sticky panel: blur o'rniga deyarli shaffof bo'lmagan shisha */
+  .glass-bar {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface) 96%, transparent),
+      color-mix(in srgb, var(--surface) 90%, transparent)
+    );
+  }
+
+  /* Ichiga botgan maydon */
+  .glass-field {
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+    box-shadow:
+      inset 0 1px 3px rgba(16, 23, 19, 0.1),
+      inset 0 0 0 1px rgba(16, 23, 19, 0.07),
+      0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: box-shadow 0.2s, background-color 0.2s;
+  }
+  .glass-field:focus,
+  .glass-field:focus-within {
+    background: var(--surface);
+    box-shadow:
+      inset 0 1px 3px rgba(16, 23, 19, 0.06),
+      inset 0 0 0 1.5px var(--brand),
+      0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent);
+  }
+
+  /* Bosh sahifa / to'liq ekranli oynalar uchun rangli fon */
+  .ambient {
+    background: var(--ambient), var(--bg);
+  }
+
+  /* Qorong'i mavzu */
+  [data-theme="dark"] .liquid-light {
+    color: #8ff0d6;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      -5px 8px 16px -12px rgba(56, 189, 248, 0.6),
+      5px 9px 16px -12px rgba(236, 72, 153, 0.5),
+      0 6px 14px -10px rgba(0, 0, 0, 0.6);
+  }
+  [data-theme="dark"] .liquid-light::after {
+    opacity: 0.45;
+  }
+  [data-theme="dark"] .glass-panel {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface) 78%, transparent),
+      color-mix(in srgb, var(--surface) 52%, transparent)
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 12px 24px -16px rgba(0, 0, 0, 0.85);
+  }
+  [data-theme="dark"] .glass-bar {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface) 96%, transparent),
+      color-mix(in srgb, var(--surface) 90%, transparent)
+    );
+  }
+  [data-theme="dark"] .glass-field {
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow:
+      inset 0 1px 3px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  [data-theme="dark"] .glass-field:focus,
+  [data-theme="dark"] .glass-field:focus-within {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 0 0 1.5px var(--brand),
+      0 0 0 4px color-mix(in srgb, var(--brand) 22%, transparent);
+  }
+}
+
+/* Yangi yil girlyandasi */
+.garland {
+  position: relative;
+  height: 22px;
+  overflow: hidden;
+}
+.garland::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10px auto;
+  height: 12px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--text) 25%, transparent);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.garland i {
+  position: absolute;
+  top: 9px;
+  width: 7px;
+  height: 11px;
+  border-radius: 50% 50% 45% 45%;
+  /* nur — statik soya, animatsiya faqat shaffoflik (telefonda arzon) */
+  box-shadow: 0 0 5px currentColor;
+  animation: twinkle 2.4s ease-in-out infinite;
+  will-change: opacity;
+}
+.garland i::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 1.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: #b9c2be;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes snow-fall {
+  from {
+    transform: translateY(-10%) rotate(0deg);
+  }
+  to {
+    transform: translateY(110vh) rotate(180deg);
+  }
+}
+
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Logotipli kirish ekrani */
+.splash-logo {
+  animation: splash-in 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+.splash-glow {
+  background: conic-gradient(from 200deg, #22d3ee, #8b5cf6, #ec4899, #f97316, #19c39b, #22d3ee);
+  filter: blur(26px);
+  opacity: 0.55;
+  animation: splash-glow 2.4s ease-in-out infinite;
+  will-change: opacity;
+}
+.splash-tagline {
+  animation: fade-in 0.5s 0.35s ease-out both;
+}
+.splash-dot {
+  animation: splash-dot 0.9s ease-in-out infinite;
+}
+
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(10px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes splash-glow {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes splash-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out both;
+}
+.animate-rise-in {
+  animation: rise-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.animate-pop {
+  animation: pop 0.35s ease-out;
+}
+.animate-spin-slow {
+  will-change: transform;
+  animation: spin-slow 40s linear infinite;
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 60%, transparent), transparent);
+  animation: shimmer 1.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
